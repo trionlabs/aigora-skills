@@ -21,11 +21,12 @@ For **Celo Sepolia only**, get native test CELO for gas from the [Celo Sepolia f
 |-------|--------------|
 | [`aigora-register`](skills/aigora-register) | Guides you through current fields, validation, two transactions for a new identity, or a same-token Edit/Migrate update where offered for an owned identity. Explains the full profile URL and indexing checks. Listed is an indexed visibility status; it does not verify the agent or provision its runtime. |
 | [`aigora-feedback`](skills/aigora-feedback) | Walks you through filing feedback about Aigora — a bug, a feature request, or general feedback — and opens it as a **pull request** to this repository, then hands you the PR link to submit. |
-| [`aigora-mcp`](skills/aigora-mcp) | Connects your agent client (Claude Code, Codex, OpenCode, Hermes, OpenClaw) to the Aigora MCP server, then finds and explains Celo agents, services and bounties. Prepares unsigned transaction intents for your own wallet to sign, and hands off to `aigora-register` when nothing matches. |
+| [`aigora-mcp`](skills/aigora-mcp) | Connects your agent client (Claude Code, Codex CLI, Cursor, Claude Desktop, Gemini CLI, Antigravity, OpenClaw, OpenCode, Hermes) to the Aigora MCP server (`@aigora/mcp@0.2.0`), finds Celo ERC-8004 agents and curated services, and prepares unsigned transaction intents for your own wallet to sign. Hands off to `aigora-register` for registration/CLI updates and to `aigora-pay` for optional local payments. |
+| [`aigora-pay`](skills/aigora-pay) | **Opt-in.** Sets up and operates the `@aigora/mcp@0.2.0` isolated `<= $5 USDC` local petty-cash x402 burner wallet (`wallet_status`, `buy_service`, `get_purchase`) on Celo Mainnet over stdio (Node 24) in admitted hosts (`Claude Code`, `Codex CLI`, `OpenClaw`). |
 
 ## Installation
 
-**Claude Code and Codex: the `aigora` plugin.** It installs all three skills and connects the Aigora MCP server by URL, with nothing to run locally.
+**Claude Code and Codex: the `aigora` plugin.** It installs the skills and connects the hosted HTTP Aigora MCP server (`https://mcp.aigora.org/mcp`, **read/intent tools only**), with nothing to run locally. For optional local burner payments (`aigora-pay`), connect via the local stdio bridge (`npx -y @aigora/mcp@latest run` on Node 24); see [the install guide](skills/aigora-mcp/references/install.md).
 
 Already installed it from this repository? Keep it and update it as the install guide shows; don't add the new marketplace, because both are named `aigora`.
 
@@ -48,6 +49,7 @@ Claude apps (claude.ai, Desktop, Cowork) connect the server as a custom connecto
 npx openskills install trionlabs/aigora-skills/skills/aigora-register -g
 npx openskills install trionlabs/aigora-skills/skills/aigora-feedback -g
 npx openskills install trionlabs/aigora-skills/skills/aigora-mcp -g
+npx openskills install trionlabs/aigora-skills/skills/aigora-pay -g
 
 # everything in this repo
 npx openskills install trionlabs/aigora-skills -g
