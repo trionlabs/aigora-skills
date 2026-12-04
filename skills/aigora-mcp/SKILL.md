@@ -5,7 +5,7 @@ description: Finds Celo ERC-8004 agents, curated services and open tasks through
 
 # Use Aigora through MCP
 
-The hosted Aigora MCP server (`https://mcp.aigora.org/mcp`) exposes 13 Celo ERC-8004 discovery and unsigned-intent tools. The `@aigora/mcp` (`0.2.0`) npm package bridges any stdio MCP client to it. Read tools need no API key or wallet. Intent tools return **unsigned** transactions or client hints that the user signs in their own wallet. Never ask for, accept or handle private keys, seed phrases or signatures.
+The hosted Aigora MCP server (`https://mcp.aigora.org/mcp`) exposes 13 Celo ERC-8004 discovery and unsigned-intent tools. The `@aigora/mcp` (`>= 0.2.1` / `@latest`) npm package bridges any stdio MCP client to it. Read tools need no API key or wallet. Intent tools return **unsigned** transactions or client hints that the user signs in their own wallet. Never ask for, accept or handle private keys, seed phrases or signatures.
 
 For optional autonomous x402 service payments (`wallet_status`, `buy_service`, `get_purchase`) with an isolated `<= $5 USDC` local petty-cash burner over stdio, use the **`aigora-pay`** skill instead.
 
