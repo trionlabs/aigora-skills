@@ -5,11 +5,11 @@ description: Sets up and uses the opt-in @aigora/mcp@0.3.0 local <= $5 USDC pett
 
 # Pay Aigora Services Locally (`@aigora/mcp@0.3.0`)
 
-Opt-in local petty-cash x402 burner (`<= $5 USDC`) for autonomous paid calls to reviewed Celo services. Both the `@aigora/mcp@0.3.0` stdio bridge and Celo Mainnet payment discovery default to **`https://mcp.aigora.org/mcp`**; private keys stay strictly inside the local `--disable-sigusr1` signer subprocess and never reach the remote MCP server.
+Opt-in local petty-cash x402 burner (`<= $5 USDC`) for autonomous paid calls to reviewed Celo services. Both the `@aigora/mcp@0.3.0` stdio bridge and Celo Mainnet payment discovery default to **`https://mcp.aigora.org/mcp`**; during MCP runtime signing, private keys stay strictly inside the local `--disable-sigusr1` signer subprocess (created via OS keystore/`file` setup in `wallet init`) and never reach the remote MCP server.
 
 ## 1. Hard Safety Rules
 
-- **Isolated `<= $5 USDC` burner only (`mainWallet: null`):** Every new burner key is generated fresh in memory. `wallet use-existing` and `wallet trial-mainnet` are **retired** (`action_retired`, exit `2`). **Never** ask for, accept, read or import main-wallet private keys or seed phrases.
+- **Isolated `<= $5 USDC` burner only (`mainWallet: null`):** Every new burner key is generated fresh in memory. `wallet use-existing` and `wallet trial-mainnet` are **retired** (`action_retired`, exit `2`). **Never** ask for, accept, read or import main-wallet private keys or seed phrases. Never add a permission or auto-approval rule yourself.
 - **v1 caps & freeze defaults (tighten-only via `wallet caps`):** `$0.10`/call, `$1.00` rolling `24h`, `$5.00` total per `<= 7-day` window (no auto-renewal — `ON_WINDOW_END = stop`, human-gated `wallet caps --renew` only), burst auto-freeze at `5` payments in `60s`.
 - **Honest risk, no backup, no export/sweep:** Aigora does not back up burner keys and there is no wallet export or sweep command in `0.3.0`. Non-macOS keystores lack per-process OS read prompts, so the deposited `<= $5 USDC` balance is the real worst-case bound.
 
@@ -22,7 +22,7 @@ npx @aigora/mcp@0.3.0 wallet init --client=claude-code   # or --client=codex | -
 ```
 
 - **English-only human screens (`AD-408` P1):** All terminal setup disclosures, confirmation prompts (`yes`, also silently accepting `evet`), passphrase prompts, and local `127.0.0.1` browser approval/passphrase pages (`Approve`/`Reject`) render in single-language **English** (AI/MCP tool payloads remain language-agnostic JSON/codes).
-- **Default network:** Both `wallet init` and standalone `aigora-pay wallet create` default to **Celo Mainnet (`celo-mainnet`, chainId `42220`, MCP `https://mcp.aigora.org/mcp`)**. Pass `--network celo-sepolia-rc` (`11142220`) only for explicit testnet testing.
+- **Default network:** Both `npx @aigora/mcp@0.3.0 wallet init` and `npx @aigora/mcp@0.3.0 wallet create` default to **Celo Mainnet (`celo-mainnet`, chainId `42220`, MCP `https://mcp.aigora.org/mcp`)**. Pass `--network celo-sepolia-rc` (`11142220`) only for explicit testnet testing.
 - **Cross-OS zero-dep keystores & lazy retryable `--keystore file` unlock (`AD-408` P3):**
   - **macOS Keychain** (`security -T ""` — click **Allow**, never "Always Allow"),
   - **Linux `secret-tool`** (resolved strictly from `/usr/bin/secret-tool` or `/bin/secret-tool`, falling back cleanly to `file` keystore if absent; Linux local-FS precheck rejects `tmpfs`/`overlayfs`/`nfs`/`fuse`/symlinks before key generation),
@@ -32,11 +32,12 @@ npx @aigora/mcp@0.3.0 wallet init --client=claude-code   # or --client=codex | -
 
 ## 3. Fund the Burner
 
-Send **native Celo USDC** ONLY to the burner address shown by `wallet_status`:
+Check the active network and burner address printed by `wallet init` or `wallet_status` first, and fund **ONLY on that matching network**:
 
-- **Token:** Native Celo USDC — **`0xcebA9300f2b948710d2653dD7B07f33A8B32118C`** on **Celo Mainnet (`chainId 42220`)**.
-- **Amount:** **`2–5 USDC` recommended (`<= 5 USDC` ceiling)** — `wallet_status` warns `balance_above_5_usdc` above `$5`.
-- **Do NOT send** bridged USDC (`USDC.e` / Wormhole) or `cUSD` — they do not settle canonical x402 USDC invoices.
+- **For `celo-mainnet` (`chainId 42220`, default):** Send **native Celo Mainnet USDC** ONLY — **`0xcebA9300f2b948710d2653dD7B07f33A8B32118C`**.
+  - **Amount:** **`2–5 USDC` recommended (`<= 5 USDC` ceiling)** — `wallet_status` warns `balance_above_5_usdc` above `$5`.
+  - **Do NOT send** bridged USDC (`USDC.e` / Wormhole) or `cUSD` — they do not settle canonical x402 USDC invoices.
+- **For `celo-sepolia-rc` (`chainId 11142220`, explicit testnet only):** Send **ONLY the Sepolia testnet USDC token** printed by `wallet init` (`0x01C5C0122039549AD1493B8220cABEdD739BC44E`). **Never send real Celo Mainnet USDC to a `celo-sepolia-rc` burner** — Mainnet payments fail with `network_mismatch`, and there is no wallet export or sweep command in `0.3.0`.
 - **Gas:** **`0 CELO` gas needed** for x402 payments (EIP-3009 authorization settled via `https://api.x402.celo.org`).
 - **Return of funds:** There is **no wallet export or sweep command in `0.3.0`** (`wallet sweep` is deferred to Phase 2A), so fund only small petty cash you are willing to spend.
 
@@ -78,10 +79,10 @@ Restart the MCP client after `wallet init` so the bridge loads local `wallet_sta
 
 ## 5. Exact Buying & Recovery Flow
 
-1. **Check wallet:** Call `wallet_status` (read-only; never opens a browser passphrase popup). Confirm `network: "celo-mainnet"`, `frozen: false`, valid window, and sufficient USDC balance.
-2. **Discover curated Self-verified seller:** Call `list_services` or `find_agent` with **`curated: true`** (omit `source` or set `source: "aigora"`; never `source: "all"`). On Celo Mainnet (`42220`), `OA-453` Rule 3 requires a verified Self Agent ID in the pinned Mainnet Self registry (`curated.payment_gate: "self_agent_verified"`, `mainnet_autonomous_pay_eligible: true`); non-Self sellers stop with `self_agent_required`.
+1. **Check wallet:** Call `wallet_status` (read-only; never opens a browser passphrase popup). Confirm the active `network` (`celo-mainnet` by default), `frozen: false`, valid window, and sufficient USDC balance for that network.
+2. **Discover curated Self-verified seller:** Call `list_services` with **`curated: true`** (omit `source` or set `source: "aigora"`; never `source: "all"`) to get both `agent_doc_id` and `service_doc_id` directly — or call `find_agent` with `curated: true` followed by `get_agent_profile` to obtain the target `service_doc_id` (`find_agent` returns `agent_doc_id`, not `service_doc_id`). On Celo Mainnet (`42220`), `OA-453` Rule 3 requires a verified Self Agent ID in the pinned Mainnet Self registry (`curated.payment_gate: "self_agent_verified"`, `mainnet_autonomous_pay_eligible: true`); non-Self sellers stop with `self_agent_required`.
    - **Reviewed profiles:** Currently **1 reviewed operation profile** is active in `profiles.json`: **`Extract v2`** (`extract-v2`, operation `extract`, version `2`, path `/extract`). Other operations return `unknown_service` or `provider_unqualified`.
-3. **Buy:** Call `buy_service` with exact `{ agentDocId, serviceDocId, input }`. On `--keystore file`, the first `buy_service` call lazily opens the English `127.0.0.1` browser passphrase page. First payment to a seller/terms, amount above per-call cap, `payee_unverified`, or `buy_again` opens the isolated-row English `127.0.0.1` browser approval page (`Approve`/`Reject` with post-click confirmation status) + OS presence/passphrase check for the human.
+3. **Buy:** Call `buy_service` with exact `{ agentDocId, serviceDocId, input }` (using the `agent_doc_id` and `service_doc_id` obtained in step 2). On `--keystore file`, the first `buy_service` call lazily opens the English `127.0.0.1` browser passphrase page. First payment to a seller/terms, amount above per-call cap, `payee_unverified`, or `buy_again` opens the isolated-row English `127.0.0.1` browser approval page (`Approve`/`Reject` with post-click confirmation status) + OS presence/passphrase check for the human.
 4. **Recover (never blind-repeat):** On any timeout, `paid_pending`, `recoverable_error`, `purchase_exists`, or ambiguous outcome, call **`get_purchase`** with the **exact same** `{ agentDocId, serviceDocId, input }` (signer-free, zero new spend). **Never blindly pass `repeat: true`** on ambiguous/pending outcomes — `repeat: true` starts a new paid purchase (`buy_again` human approval) only when the user intentionally re-buys after completion.
 
 ## 6. Security (`OA-485`) & Feedback (`AD-406` / `AD-408`)
@@ -98,7 +99,7 @@ Restart the MCP client after `wallet init` so the bridge loads local `wallet_sta
 | `wallet_locked` | Keystore unlock cancelled/failed/timed out (or headless Linux) | For `--keystore file`, unlock is lazy and retryable — simply retry `buy_service` without restarting (verify local desktop GUI on Linux). For OS keyrings, ensure a local desktop GUI session and approve the OS unlock prompt (macOS: click **Allow**, never Always Allow; restart if startup unlock failed). |
 | `network_mismatch` | Target `agentDocId` chain differs from burner policy | Check `wallet_status`; target matching chain or initialize a `celo-mainnet` burner. |
 | `self_agent_required` | Mainnet (`42220`) seller lacks verified Self Agent ID (`OA-453` Rule 3) | Choose a curated seller with `curated.payment_gate: "self_agent_verified"`. |
-| `funding_unavailable` | Insufficient native USDC balance (including in-flight authorizations) | Check `wallet_status`; send native Celo USDC (`0xcebA9300f2b948710d2653dD7B07f33A8B32118C`, `<= 5 USDC`). |
+| `funding_unavailable` | Insufficient native USDC balance (including in-flight authorizations) | Check `wallet_status`; send native USDC for the burner's active network (`0xcebA9300f2b948710d2653dD7B07f33A8B32118C` on `celo-mainnet`, `<= 5 USDC`; or Sepolia testnet USDC on `celo-sepolia-rc`). |
 | `rpc_unavailable` | Celo RPC read failed or hit the `3 s` bounded RPC timeout (distinct from `funding_unavailable`) | Wait briefly and retry; check network connectivity or `wallet_status` if it persists. |
 | `burst_frozen` | Hit burst limit (`5` payments / `60s`); wallet auto-froze | Human inspects `npx @aigora/mcp@0.3.0 wallet log`, then runs `npx @aigora/mcp@0.3.0 wallet unfreeze` in local Terminal if expected. |
 | `approval_unavailable` | Local `127.0.0.1` approval/passphrase browser page failed to open or timed out | Verify local desktop GUI (`DISPLAY`/`WAYLAND_DISPLAY` on Linux); call `get_purchase` first if payment may have started, then retry. |
