@@ -2,7 +2,7 @@
 
 ## Contents
 
-- Hosted HTTP vs local stdio bridge (`@aigora/mcp` >= 0.2.1 / `@latest`)
+- Hosted HTTP vs local stdio bridge (`@aigora/mcp` >= 0.3.0 / `@latest`)
 - Quick matrix
 - Claude Code (plugin, HTTP, or stdio)
 - Cursor (stdio)
@@ -14,15 +14,15 @@
 - OpenCode & Hermes Agent (stdio)
 - Optional settings
 
-## Hosted HTTP vs local stdio bridge (`@aigora/mcp` >= 0.2.1 / `@latest`)
+## Hosted HTTP vs local stdio bridge (`@aigora/mcp` >= 0.3.0 / `@latest`)
 
 There are two ways to connect:
 
 1. **Hosted HTTP (`https://mcp.aigora.org/mcp`):** Zero local install via the `aigora` plugin or custom connector. **Provides the 13 read and unsigned-intent tools only.** It never holds keys and cannot run local burner payment tools.
-2. **Local stdio bridge (`npx -y @aigora/mcp@latest run`):** Connects any stdio client to the same 13 hosted tools and, **when you opt in** with a local `<= $5 USDC` burner wallet (`aigora-pay`), exposes local `wallet_status`, `buy_service` and `get_purchase` tools in-process.
-   - **Node 24 required for local wallet:** `@aigora/mcp` (`>= 0.2.1` / `@latest`) targets **Node 24** (`engines.node: "24.x"`). Local burner payments require Node 24 because the spend ledger uses Node's built-in `node:sqlite`.
-   - **Pinning:** `@latest` pulls new `0.2.x` releases on restart. Security-sensitive users who prefer a fixed version can pin `@aigora/mcp@0.2.1`.
-   - **Payment-admitted hosts (`PAY_CLIENTS`):** Only **Claude Code** (`claude-code`), **Codex CLI** (`codex-mcp-client`) and **OpenClaw** (`openclaw`) over stdio expose local payment tools. Claude Desktop / Claude apps (`claude-ai`), Cursor, Gemini CLI, Antigravity, OpenCode and Hermes are **read/intent-only**.
+2. **Local stdio bridge (`npx -y @aigora/mcp@0.3.0 run`):** Connects any stdio client to the same `https://mcp.aigora.org/mcp` default endpoint and 13 hosted tools (reserving local payment tool names `wallet_status`, `buy_service`, and `get_purchase` against remote shadowing even in walletless mode) and, **when you opt in** with a local `<= $5 USDC` burner wallet (`aigora-pay`), exposes those 3 local payment tools in-process.
+   - **Node 24 required for local wallet:** `@aigora/mcp` (`>= 0.3.0`) targets **Node 24** (`engines.node: "24.x"`). Local burner payments require Node 24 because the spend ledger uses Node's built-in `node:sqlite`.
+   - **Pinning (recommended for wallet users):** Read-only clients can use `@aigora/mcp@latest` or pin `@aigora/mcp@0.3.0`. **Wallet-enabled users (`aigora-pay`) should pin exact `@aigora/mcp@0.3.0`** so key-handling code never auto-updates silently — if you already configured `@aigora/mcp@latest`, replace it with `@aigora/mcp@0.3.0` before restarting.
+   - **Payment-admitted hosts (`PAY_CLIENTS`):** Only **Claude Code** (`claude-code`), **Codex CLI** (`codex-mcp-client`), and **OpenClaw** (`openclaw`) over stdio expose local payment tools (`wallet init --client=claude-code|codex|openclaw`). **Cursor**, **Claude Desktop**, **claude.ai** (hard-refused), Gemini CLI, Antigravity, OpenCode, and Hermes are **read/intent-only**.
 
 Once connected, reload MCP or restart the client, list the `aigora` tools, and run `find_agent` with a short query. No API key is needed.
 
@@ -64,17 +64,19 @@ claude mcp add --transport http aigora https://mcp.aigora.org/mcp
 **Local stdio bridge (required for `aigora-pay` local burner wallet, Node 24):**
 
 ```bash
-# Project scope (add --scope user for all projects):
-claude mcp add aigora -- npx -y @aigora/mcp@latest run
+# User scope, pinned version (recommended for aigora-pay wallet users):
+claude mcp add --scope user aigora -- npx @aigora/mcp@0.3.0 run
 
-# Or safely merge into ~/.claude.json (quit Claude Code first so it doesn't overwrite ~/.claude.json):
+# Or read-only merge into ~/.claude.json (quit Claude Code first so it doesn't overwrite ~/.claude.json):
 npx @aigora/mcp@latest init --client=claude-code
 ```
+
+If `~/.claude.json` already uses `@aigora/mcp@latest` and you enable a local wallet, update the `aigora` entry to `@aigora/mcp@0.3.0` before restarting Claude Code.
 
 Or in `.mcp.json`:
 
 ```json
-{ "mcpServers": { "aigora": { "command": "npx", "args": ["-y", "@aigora/mcp@latest", "run"] } } }
+{ "mcpServers": { "aigora": { "command": "npx", "args": ["-y", "@aigora/mcp@0.3.0", "run"] } } }
 ```
 
 Check with `/mcp` in a session or `claude mcp list`.
@@ -141,12 +143,12 @@ codex mcp add aigora --url https://mcp.aigora.org/mcp
 
 **Local stdio bridge (required for `aigora-pay` local burner wallet, Node 24):**
 
-Add to `~/.codex/config.toml` (or run `codex mcp add aigora -- npx -y @aigora/mcp@latest run`):
+Add to `~/.codex/config.toml` (or run `codex mcp add aigora -- npx -y @aigora/mcp@0.3.0 run`; if already configured with `@latest`, pin to `@aigora/mcp@0.3.0` before restarting when using a local wallet):
 
 ```toml
 [mcp_servers.aigora]
 command = "npx"
-args = ["-y", "@aigora/mcp@latest", "run"]
+args = ["-y", "@aigora/mcp@0.3.0", "run"]
 # Include tool_timeout_sec inside this SAME table if using aigora-pay (never duplicate the header):
 tool_timeout_sec = 330
 ```
@@ -195,10 +197,10 @@ Inspect active tools under **Additional Options (...) > MCP Servers**.
 
 ## OpenClaw (not verified)
 
-Admitted stdio host for `aigora-pay` (Node 24). Following the [OpenClaw MCP docs](https://docs.openclaw.ai/cli/mcp/registry):
+Admitted stdio host for `aigora-pay` (Node 24; pin `@aigora/mcp@0.3.0` when using a local wallet, and update existing `@latest` entries before restarting). Following the [OpenClaw MCP docs](https://docs.openclaw.ai/cli/mcp/registry):
 
 ```bash
-openclaw mcp add aigora --command npx --arg -y --arg @aigora/mcp@latest --arg run
+openclaw mcp add aigora --command npx --arg -y --arg @aigora/mcp@0.3.0 --arg run
 openclaw mcp probe aigora
 ```
 
@@ -208,7 +210,7 @@ Or in `~/.openclaw/openclaw.json`:
 {
   "mcp": {
     "servers": {
-      "aigora": { "command": "npx", "args": ["-y", "@aigora/mcp@latest", "run"] }
+      "aigora": { "command": "npx", "args": ["-y", "@aigora/mcp@0.3.0", "run"] }
     }
   }
 }
@@ -240,7 +242,7 @@ mcp_servers:
 ## Optional settings
 
 - **`AIGORA_API_KEY`:** Optional Tier-1 key raising read rate limits (1,000 req/min vs 100 req/min Tier-0 public). Generate one at **`https://aigora.org/settings#st-mcp`**. Never paste it into chat, repos or snippets.
-  - **stdio bridge:** set inside the `aigora` server entry's `env` block.
+  - **stdio bridge:** set inside the `aigora` server entry's `env` block; `@aigora/mcp@0.3.0` forwards it strictly as a Bearer header to the configured MCP server origin (`https://mcp.aigora.org/mcp` / `row.mcpUrl` only — never to seller endpoints or the local signer subprocess).
   - **Direct HTTP:** pass as a bearer header — `claude mcp add --transport http aigora https://mcp.aigora.org/mcp --header "Authorization: Bearer $AIGORA_API_KEY"` or `codex mcp add aigora --url https://mcp.aigora.org/mcp --bearer-token-env-var AIGORA_API_KEY`.
-- **`AIGORA_MCP_URL` (or `run --url <url>`):** Overrides the stdio bridge's server URL. Use only when the Aigora team specifies another endpoint.
-- **`AIGORA_RECEIPT_FEEDBACK_URL`:** Optional public HTTPS endpoint for `Provisional AD-406` Layer A best-effort background `0 CELO` off-chain receipt attestations when using `aigora-pay` over stdio.
+- **`AIGORA_MCP_URL` (or `run --url <url>`):** Overrides the stdio bridge's default `https://mcp.aigora.org/mcp` endpoint. Use only when the Aigora team specifies another endpoint (e.g. Celo Sepolia RC).
+- **`AIGORA_RECEIPT_FEEDBACK_URL`:** Optional public HTTPS endpoint for `Provisional AD-406` / `AD-408` Layer A best-effort non-blocking background `0 CELO` off-chain receipt attestations when using `aigora-pay` over stdio.
