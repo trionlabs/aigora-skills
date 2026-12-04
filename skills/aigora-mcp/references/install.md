@@ -21,7 +21,7 @@ There are two ways to connect:
 1. **Hosted HTTP (`https://mcp.aigora.org/mcp`):** Zero local install via the `aigora` plugin or custom connector. **Provides the 13 read and unsigned-intent tools only.** It never holds keys and cannot run local burner payment tools.
 2. **Local stdio bridge (`npx -y @aigora/mcp@0.3.0 run`):** Connects any stdio client to the same `https://mcp.aigora.org/mcp` default endpoint and 13 hosted tools (reserving local payment tool names `wallet_status`, `buy_service`, and `get_purchase` against remote shadowing even in walletless mode) and, **when you opt in** with a local `<= $5 USDC` burner wallet (`aigora-pay`), exposes those 3 local payment tools in-process.
    - **Node 24 required for local wallet:** `@aigora/mcp` (`>= 0.3.0`) targets **Node 24** (`engines.node: "24.x"`). Local burner payments require Node 24 because the spend ledger uses Node's built-in `node:sqlite`.
-   - **Pinning (recommended for wallet users):** Read-only clients can use `@aigora/mcp@latest` or pin `@aigora/mcp@0.3.0`. **Wallet-enabled users (`aigora-pay`) should pin exact `@aigora/mcp@0.3.0`** so key-handling code never auto-updates silently — if you already configured `@aigora/mcp@latest`, replace it with `@aigora/mcp@0.3.0` before restarting.
+   - **Pinning & shared local wallet (`~/.aigora/pay`):** The stdio bridge auto-detects any existing `~/.aigora/pay` wallet across all admitted hosts (`claude-code`, `codex`, `openclaw`). **Whenever a local wallet exists (or may be enabled), pin exact `@aigora/mcp@0.3.0`** so key-handling code never auto-updates silently — if you already configured `@aigora/mcp@latest`, replace it with `@aigora/mcp@0.3.0` before restarting. For strictly read/intent-only setups on Claude Code or Codex, prefer the hosted HTTP plugin or `--transport http https://mcp.aigora.org/mcp` rather than stdio.
    - **Payment-admitted hosts (`PAY_CLIENTS`):** Only **Claude Code** (`claude-code`), **Codex CLI** (`codex-mcp-client`), and **OpenClaw** (`openclaw`) over stdio expose local payment tools (`wallet init --client=claude-code|codex|openclaw`). **Cursor**, **Claude Desktop**, **claude.ai** (hard-refused), Gemini CLI, Antigravity, OpenCode, and Hermes are **read/intent-only**.
 
 Once connected, reload MCP or restart the client, list the `aigora` tools, and run `find_agent` with a short query. No API key is needed.
@@ -63,15 +63,14 @@ claude mcp add --transport http aigora https://mcp.aigora.org/mcp
 
 **Local stdio bridge (required for `aigora-pay` local burner wallet, Node 24):**
 
-```bash
-# User scope, pinned version (recommended for aigora-pay wallet users):
-claude mcp add --scope user aigora -- npx @aigora/mcp@0.3.0 run
+For strictly read/intent-only use on Claude Code, use the hosted plugin or Direct HTTP (`claude mcp add --transport http aigora https://mcp.aigora.org/mcp`) above instead of stdio. The stdio bridge auto-detects any existing `~/.aigora/pay` wallet across admitted clients (`claude-code`, `codex`, `openclaw`), so always keep `@aigora/mcp@0.3.0` pinned whenever a local wallet exists:
 
-# Or read-only merge into ~/.claude.json (quit Claude Code first so it doesn't overwrite ~/.claude.json):
-npx @aigora/mcp@latest init --client=claude-code
+```bash
+# User scope, pinned version (recommended whenever using a local wallet):
+claude mcp add --scope user aigora -- npx @aigora/mcp@0.3.0 run
 ```
 
-If `~/.claude.json` already uses `@aigora/mcp@latest` and you enable a local wallet, update the `aigora` entry to `@aigora/mcp@0.3.0` before restarting Claude Code.
+If `~/.claude.json` already contains `@aigora/mcp@latest` (for example from an earlier `init --client=claude-code`), update that `aigora` entry to `@aigora/mcp@0.3.0` before restarting Claude Code so wallet-capable code never auto-updates silently.
 
 Or in `.mcp.json`:
 
@@ -108,7 +107,7 @@ Read/intent tools only (`claude-desktop` and `claude-ai` are hard-refused for lo
 - URL: `https://mcp.aigora.org/mcp`
 - Authentication: **No sign in**
 
-On Team/Enterprise plans, an owner adds the connector first. Keep `*_intent` tools on "Ask"; allow only read tools if offered "Allow always".
+On Team/Enterprise plans, an owner adds the connector first. Keep `*_intent` tools on "Ask"; allow only read tools if offered "Allow always". Never add a permission or auto-approval rule yourself.
 
 **Claude Desktop local stdio (alternative):**
 
@@ -153,7 +152,7 @@ args = ["-y", "@aigora/mcp@0.3.0", "run"]
 tool_timeout_sec = 330
 ```
 
-The server marks its five read tools `readOnlyHint`, so Codex 0.164.0+ runs them without prompting. For older Codex builds that refuse reads under `approval_policy = "never"`, pre-approve only the five read tools (`find_agent`, `list_services`, `get_agent_profile`, `rank_agent`, `list_tasks`) with `approval_mode = "approve"` and keep all `*_intent` and payment tools on prompt. Check with `codex mcp list`.
+The server marks its five read tools `readOnlyHint`, so Codex 0.164.0+ runs them without prompting. For older Codex builds that refuse reads under `approval_policy = "never"`, the user may pre-approve only the five read tools (`find_agent`, `list_services`, `get_agent_profile`, `rank_agent`, `list_tasks`) with `approval_mode = "approve"` and keep all `*_intent` and payment tools on prompt — never add a permission or auto-approval rule yourself. Check with `codex mcp list`.
 
 ## Gemini CLI (not verified)
 
