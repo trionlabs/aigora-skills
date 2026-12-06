@@ -11,3 +11,5 @@ Select the **Network** you actually used, and describe the app origin (`aigora.o
 Maintainers review incoming PRs, label them by type, and judge the top 10 most valuable feedbacks for the CELO prize.
 
 Don't hand-edit files in here — they arrive via PR.
+
+**Public & permanent:** Feedback pull requests are world-readable and permanent. **Contact is optional** — do not post personal emails, private phone/Telegram details, API keys (`aigora_mcp_live_*`), `Authorization: Bearer` headers, local home paths, wallet private keys, or sensitive internal infrastructure details. For security vulnerabilities, see [SECURITY.md](../SECURITY.md) instead of opening a public PR.

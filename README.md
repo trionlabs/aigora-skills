@@ -21,12 +21,12 @@ For **Celo Sepolia only**, get native test CELO for gas from the [Celo Sepolia f
 |-------|--------------|
 | [`aigora-register`](skills/aigora-register) | Guides you through current fields, validation, two transactions for a new identity, or a same-token Edit/Migrate update where offered for an owned identity. Explains the full profile URL and indexing checks. Listed is an indexed visibility status; it does not verify the agent or provision its runtime. |
 | [`aigora-feedback`](skills/aigora-feedback) | Walks you through filing feedback about Aigora — a bug, a feature request, or general feedback — and opens it as a **pull request** to this repository, then hands you the PR link to submit. |
-| [`aigora-mcp`](skills/aigora-mcp) | Connects your agent client (Claude Code, Codex CLI, Cursor, Claude Desktop, Gemini CLI, Antigravity, OpenClaw, OpenCode, Hermes) to the Aigora MCP server (`@aigora/mcp` `>= 0.3.1` / `@latest`, defaulting to `https://mcp.aigora.org/mcp`), finds Celo ERC-8004 agents and curated services, and prepares unsigned transaction intents for your own wallet to sign. Hands off to `aigora-register` for registration/CLI updates and to `aigora-pay` for optional local payments. |
-| [`aigora-pay`](skills/aigora-pay) | **Opt-in.** Sets up and operates the `@aigora/mcp@0.3.1` isolated `<= $5 USDC` local petty-cash x402 burner wallet (`wallet_status`, `buy_service`, `get_purchase`) on Celo Mainnet over stdio (Node 24) in admitted hosts (`Claude Code`, `Codex CLI`, `OpenClaw`). |
+| [`aigora-mcp`](skills/aigora-mcp) | Connects your agent client (Claude Code, Codex CLI, Cursor, Claude Desktop, Gemini CLI, Antigravity, OpenClaw, OpenCode, Hermes) to the Aigora MCP server (`@aigora/mcp` `>= 0.4.2` / `@latest`, defaulting to `https://mcp.aigora.org/mcp`), finds Celo ERC-8004 agents and curated services, and prepares unsigned transaction intents for your own wallet to sign. Hands off to `aigora-register` for registration/CLI updates and to `aigora-pay` for optional local payments. |
+| [`aigora-pay`](skills/aigora-pay) | **Opt-in.** Sets up and operates the `@aigora/mcp@0.4.2` isolated `<= $5 USDC` local petty-cash x402 burner wallet (`wallet_status`, `quote_service`, `buy_service`, `get_purchase`, Two-Tier trust model, `wallet sweep`, `wallet retire`, `validate <url>`) on Celo Mainnet over stdio (Node 24) in admitted hosts (`Claude Code`, `Codex CLI`, `OpenClaw`). |
 
 ## Installation
 
-**Claude Code and Codex: the `aigora` plugin.** It installs the skills and connects the hosted HTTP Aigora MCP server (`https://mcp.aigora.org/mcp`, **read/intent tools only**), with nothing to run locally. For optional local burner payments (`aigora-pay`), connect via the local stdio bridge pinned to `npx -y @aigora/mcp@0.3.1 run` (Node 24) — if the plugin is already installed, disable its bundled HTTP `aigora` MCP server (keeping the plugin's skills enabled) so the 13 remote tools aren't duplicated; see [the install guide](skills/aigora-mcp/references/install.md).
+**Claude Code and Codex: the `aigora` plugin.** It installs the skills and connects the hosted HTTP Aigora MCP server (`https://mcp.aigora.org/mcp`, **read/intent tools only**), with nothing to run locally. For optional local burner payments (`aigora-pay`), connect via the local stdio bridge pinned to `npx -y @aigora/mcp@0.4.2 run` (Node 24) — if the plugin is already installed, disable its bundled HTTP `aigora` MCP server (keeping the plugin's skills enabled) so the 13 remote tools aren't duplicated; see [the install guide](skills/aigora-mcp/references/install.md).
 
 Already installed it from this repository? Keep it and update it as the install guide shows; don't add the new marketplace, because both are named `aigora`.
 
@@ -69,6 +69,10 @@ How to take part:
 
 New to ERC-8004 / x402 on Celo? Install the [Celo agent-skills](https://github.com/celo-org/agent-skills) too — they cover the on-chain primitives this repo doesn't: `npx openskills install celo-org/agent-skills -g` (see the [Celo 8004 docs](https://docs.celo.org/build-on-celo/build-with-ai/8004)).
 
-Include your **CELO payout wallet address** in the feedback entry so a prize can be sent. Feedback tied to a real Aigora profile URL carries the most weight — it comes from an actual user of the platform.
+Include your **CELO payout wallet address** (public address only — never a private key) in the feedback entry so a prize can be sent. Feedback PRs are **public and permanent**: **Contact is optional** — omit personal emails, private phone/Telegram details, API keys, local home paths, and sensitive internal details. Feedback tied to a real Aigora profile URL carries the most weight — it comes from an actual user of the platform.
 
 > The Aigora marketplace source is a private repository for now, so feedback is **not** filed there. It lands here, in this public repo, as a reviewable pull request. That PR link is your submission artifact.
+
+## Security
+
+Do **not** report security vulnerabilities in public issues or feedback pull requests. See [SECURITY.md](SECURITY.md) for private disclosure instructions (`legal@trionlabs.dev` or GitHub Security Advisories).
